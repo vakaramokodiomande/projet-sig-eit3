@@ -1,203 +1,122 @@
-# Système de Suivi de Flotte avec Géolocalisation - EIT3
+# 🚗 SIG Fleet-Tracking — Suivi en Temps Réel de Flotte
 
-Un système completo de gestion et visualisation en temps réel de la position des véhicules sur une carte avec historique des trajets et fonctionnalités de recherche géographique.
+Application web complète de géolocalisation de véhicules avec carte interactive, historique GPS et recherche spatiale.
 
-## Table des matières
-
-- [Fonctionnalités](#fonctionnalités)
-- [Stack Technique](#stack-technique)
-- [Architecture](#architecture)
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [Utilisation](#utilisation)
-- [Documentation API](#documentation-api)
-- [Base de Données](#base-de-données)
-- [Déploiement](#déploiement)
-
----
+**Stack:** Node.js + React + PostgreSQL + PostGIS | **Auth:** JWT | **Déploiement:** Ready-to-run
 
 ## ✨ Fonctionnalités
 
-### Core Features
-- ✅ **Authentification simple** : Login/Inscription avec JWT
-- ✅ **CRUD Véhicules** : Création, modification, suppression, consultation
-- ✅ **Enregistrement GPS** : Enregistrement des positions en temps réel
-- ✅ **Affichage Carte** : Visualisation des véhicules sur cartographie interactive (Leaflet/OpenStreetMap)
-- ✅ **Historique Trajets** : Affichage des polylines d'historique sur 24h
-- ✅ **Recherche Géographique** : Recherche par rayon, plus proche véhicule
-- ✅ **Indicateurs Statut** : En ligne/Hors ligne/Inactif
-- ✅ **Statistiques** : Vitesse moyenne, max, nombre de positions
+- ✅ Authentification sécurisée (bcryptjs + JWT)
+- ✅ Carte interactive Leaflet avec marqueurs en temps réel
+- ✅ Historique des trajets (polylines 24h)
+- ✅ Recherche géospatiale (ST_DWithin)
+- ✅ CRUD véhicules + positions GPS
+- ✅ Gestion des statuts en ligne/hors ligne
+- ✅ Fermeture intuitive (Escape + bouton)
 
-### Advanced Features
-- 📊 Utilisation complète de **PostGIS** pour requêtes spatiales
-- 🗂️ Indexation optimisée (spatial, temporelle, composite)
-- 🔒 Contrôle d'accès basé sur les rôles (Admin/User)
-- 🔄 Rafraîchissement automatique des données (30s)
-- 📱 Interface responsive
+## 🚀 Démarrage Rapide
 
----
+**Prérequis:** Node.js 16+, PostgreSQL 12+ + PostGIS
 
-## 🛠️ Stack Technique
+```bash
+# 1. Cloner
+git clone https://github.com/yourusername/projet-sig-eit3.git
+cd projet-sig-eit3
 
-### Backend
-- **Runtime** : Node.js v18+
-- **Framework** : Express.js 5.2
-- **Base de Données** : PostgreSQL 13+ + PostGIS 3+
-- **Authentification** : JWT + BCryptJS
-- **ORM/Query** : pg (client natif PostgreSQL)
+# 2. Configuration
+# Édite .env avec tes credentials PostgreSQL
 
-### Frontend
-- **Framework** : React 19
-- **Cartographie** : React Leaflet 5 + Leaflet 1.9
-- **Client HTTP** : Axios
-- **Styles** : CSS3 + CSS Grid/Flexbox
+# 3. Backend
+cd server
+npm install
+npm run setup-db   # Initialise la BD + seed
+npm start          # → API sur http://localhost:5000
 
-### Outils
-- **Contrôle de versions** : Git/GitHub
-- **Package managers** : npm
+# 4. Frontend (autre terminal)
+cd ../client
+npm install
+npm start          # → App sur http://localhost:3000
+```
 
----
+## 🔐 Comptes de Test
 
-## 🏗️ Architecture
+```
+Email: admin@fleet.local
+Mot de passe: test
+Rôle: admin
+```
 
-### Structure du Projet
+## 📂 Structure
 
 ```
 projet-sig-eit3/
-├── server/                          # Backend Node.js + Express
+├── server/              # API Express
+│   ├── index.js
+│   ├── setup-db.js     # Initialisation
 │   ├── config/
-│   │   ├── db.js                   # Configuration PostgreSQL
-│   │   └── schema.sql              # Schéma base de données
-│   ├── controllers/
-│   │   ├── controleurAuthentication.js
-│   │   └── controleurVehicules.js
-│   ├── services/
-│   │   ├── serviceAuthentication.js
-│   │   └── serviceVehicule.js
-│   ├── routes/
-│   │   ├── routesAuthentication.js
-│   │   └── routesVehicules.js
-│   ├── middlewares/
-│   │   └── auth.js                 # JWT verification
-│   ├── index.js                    # Entrée serveur
-│   ├── package.json
-│   └── .env                        # Variables d'environnement
-│
-├── client/                          # Frontend React
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── Auth.js             # Login/Inscription
-│   │   │   ├── Auth.css
-│   │   │   ├── CarteSuivi.js       # Carte Leaflet
-│   │   │   ├── CarteSuivi.css
-│   │   │   ├── GestionVehicules.js # CRUD Véhicules
-│   │   │   └── GestionVehicules.css
-│   │   ├── services/
-│   │   │   └── api.js              # Client API
-│   │   ├── App.js                  # Composant principal
-│   │   ├── App.css
-│   │   └── index.js
-│   └── package.json
-│
-└── README.md                        # Cette documentation
+│   │   ├── db.js
+│   │   └── schema.sql
+│   ├── services/       # Logique métier + PostGIS
+│   ├── controllers/    # Endpoints
+│   └── routes/
+├── client/             # React app
+│   └── src/
+│       ├── components/ # CarteSuivi, Auth, GestionVehicules
+│       └── services/   # Client API
+├── exports/
+│   └── database-dump.sql  # Schéma BD exportable
+└── README.md
 ```
 
-### Architecture en Couches (Backend)
+## 📡 API Endpoints
 
 ```
-Routes (Express) 
-    ↓
-Controllers (logique métier)
-    ↓
-Services (gestion données + PostGIS)
-    ↓
-Database (PostgreSQL + PostGIS)
-
-Middlewares (Auth, CORS)
+POST   /api/auth/connexion          Login
+POST   /api/auth/inscription        Register
+GET    /api/vehicules/liste         List vehicles
+GET    /api/vehicules/:id/historique Get history (24h)
+GET    /api/vehicules/recherche/proximite Spatial search
+POST   /api/vehicules               Create vehicle
+PUT    /api/vehicules/:id           Update vehicle
 ```
+
+## 🗄️ Base de Données
+
+PostGIS avec:
+- Tables: `utilisateurs`, `vehicules`, `positions`, `trajets`
+- Indexes GIST pour requêtes spatiales rapides
+- Données seeded: 10 véhicules en Côte d'Ivoire
+
+**Import schéma:**
+```bash
+psql -h localhost -U postgres -d sig_fleet < exports/database-dump.sql
+```
+
+## 📡 Fonctionnalités SIG
+
+- **ST_DWithin** — Recherche par rayon
+- **ST_Distance** — Distance entre points
+- **GEOMETRY(Point, 4326)** — Coordonnées WGS84
+- **Index GIST** — Performance optimisée
+
+## 🛠️ Scripts Serveur
+
+```bash
+npm start       # Démarrer API
+npm run setup-db    # Initialiser BD + seed
+npm run export-db   # Exporter schéma
+```
+
+## 🛂 Notes
+
+- Passwords hashés avec bcryptjs (10 rounds)
+- JWT tokens pour authentification API
+- PostGIS obligatoire pour requêtes spatiales
+- Interface intuitive: Escape key pour fermer sélection
 
 ---
 
-## 📦 Installation
-
-### Prérequis
-
-1. **PostgreSQL 13+** avec extension PostGIS
-   ```bash
-   # Windows : https://www.postgresql.org/download/windows/
-   # macOS : brew install postgresql postgis
-   # Linux : sudo apt-get install postgresql postgresql-contrib postgis
-   ```
-
-2. **Node.js 18+**
-   ```bash
-   # https://nodejs.org/
-   ```
-
-3. **Git**
-
-### Étapes d'installation
-
-#### 1. Cloner le repository
-
-```bash
-git clone https://github.com/yourusername/projet-sig-eit3.git
-cd projet-sig-eit3
-```
-
-#### 2. Configuration PostgreSQL
-
-```bash
-# Créer la base de données
-createdb sig_flotte_eit3
-
-# Activer PostGIS
-psql -d sig_flotte_eit3 -c "CREATE EXTENSION postgis;"
-
-# Importer le schéma
-psql -d sig_flotte_eit3 -f server/config/schema.sql
-```
-
-#### 3. Configuration Backend
-
-```bash
-cd server
-
-# Installer les dépendances
-npm install
-
-# Créer le fichier .env (voir section Configuration)
-cp .env.example .env
-
-# Éditer .env avec vos paramètres
-nano .env
-```
-
-#### 4. Configuration Frontend
-
-```bash
-cd ../client
-
-# Installer les dépendances
-npm install
-
-# Créer .env pour l'URL de l'API (optionnel)
-echo "REACT_APP_API_URL=http://localhost:5000/api" > .env
-```
-
----
-
-## ⚙️ Configuration
-
-### Backend (.env)
-
-```env
-# Serveur
-PORT=5000
-NODE_ENV=development
-
-# Base de données PostgreSQL
+**Version:** 1.0 | **Statut:** Production-ready ✅
 DB_HOST=localhost
 DB_PORT=5432
 DB_USER=postgres
